@@ -5,10 +5,12 @@ struct LabelAnalysis {
     let detections: [Detection]
     let sections: [CareSection]
     let tips: [String]
+    let text: LabelText
 
-    var isEmpty: Bool { detections.isEmpty }
+    var isEmpty: Bool { detections.isEmpty && text.isEmpty }
 
-    init(detections: [Detection]) {
+    init(detections: [Detection], text: LabelText = .empty) {
+        self.text = text
         // V každé skupině (praní, bělení…) může platit jen jeden symbol: bereme ten nejjistější.
         var bestByGroup: [String: (detection: Detection, info: SymbolInfo)] = [:]
         for detection in detections {
@@ -18,12 +20,28 @@ struct LabelAnalysis {
         }
 
         self.detections = bestByGroup.values.map(\.detection)
-        let instructions = bestByGroup.values
+        var instructions = bestByGroup.values
             .sorted { $0.detection.confidence > $1.detection.confidence }
             .map { CareInstruction(category: $0.info.category, status: $0.info.status,
                                    headline: $0.info.headline, detail: $0.info.detail) }
+
+        // Slovní pokyny ze štítku doplní jen to, co symboly nepokryly.
+        var labels = bestByGroup.mapValues(\.detection.label)
+        for label in text.careLabels {
+            guard let info = SymbolCatalog.info(for: label), labels[info.group] == nil else { continue }
+            labels[info.group] = label
+            instructions.append(CareInstruction(
+                category: info.category, status: info.status, headline: info.headline,
+                detail: Loc(cs: info.detail.cs + " (Podle textu na štítku.)", en: info.detail.en + " (From the label text.)")
+            ))
+        }
+
         sections = CareSection.sections(from: instructions)
-        tips = Self.tips(for: bestByGroup.mapValues(\.detection.label))
+        var tips = Self.tips(for: labels)
+        if let material = text.mainMaterial {
+            tips += GarmentCare.materialTips(for: material)
+        }
+        self.tips = tips
     }
 
     private static func tips(for labels: [String: String]) -> [String] {

@@ -51,8 +51,13 @@ private struct CareSectionRow: View {
             Image(systemName: section.status.icon)
                 .foregroundStyle(section.status.color)
         }
-        .padding(12)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
+        .padding(14)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(alignment: .leading) {
+            UnevenRoundedRectangle(topLeadingRadius: 16, bottomLeadingRadius: 16)
+                .fill(section.status.color)
+                .frame(width: 5)
+        }
     }
 }
 

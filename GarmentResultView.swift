@@ -7,6 +7,9 @@ struct GarmentResultView: View {
     @State private var recognized = false
     @State private var type: GarmentType = .tshirt
     @State private var material: Material = .cotton
+    @State private var fromWardrobe = false
+    @State private var saved = false
+    @State private var analyzed: CGImage?
 
     var body: some View {
         ScrollView {
@@ -23,6 +26,7 @@ struct GarmentResultView: View {
                         .padding(.vertical, 40)
                 } else {
                     selection
+                    wardrobeButton
                     CareSectionList(sections: CareSection.sections(from: GarmentCare.instructions(for: type, material: material)),
                                     emptyText: "–")
                     TipsView(tips: GarmentCare.tips(for: type, material: material))
@@ -34,10 +38,14 @@ struct GarmentResultView: View {
             }
             .padding()
         }
+        .background(Color(.systemGroupedBackground))
         .navigationTitle(L("Oděv", "Garment"))
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            let guess = await GarmentClassifier.classify(image)
+            guard isClassifying else { return }
+            let (guess, cgImage) = await GarmentClassifier.classify(image)
+            analyzed = cgImage
+            fromWardrobe = guess.fromWardrobe
             if let guessedType = guess.type {
                 type = guessedType
                 recognized = true
@@ -50,7 +58,9 @@ struct GarmentResultView: View {
     private var selection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(recognized ? L("Vypadá to jako", "This looks like") : L("Druh jsem nepoznal, vyber ho", "Type not recognised, pick one"))
+                Text(fromWardrobe ? L("Znám z tvého šatníku", "From your wardrobe")
+                     : recognized ? L("Vypadá to jako", "This looks like")
+                     : L("Druh jsem nepoznal, vyber ho", "Type not recognised, pick one"))
                     .foregroundStyle(.secondary)
                 Spacer()
                 Picker(L("Druh oděvu", "Garment type"), selection: $type) {
@@ -77,6 +87,25 @@ struct GarmentResultView: View {
                 }
             }
         }
+    }
+
+    /// Uloží tenhle kus do místní paměti, aby ho aplikace příště poznala i s materiálem.
+    private var wardrobeButton: some View {
+        Button {
+            guard let analyzed else { return }
+            LearnedStore.shared.add(kind: .garment, label: "\(type.rawValue)|\(material.rawValue)", image: analyzed)
+            saved = true
+        } label: {
+            Label(saved ? L("Uloženo, příště ho poznám", "Saved, I'll recognise it next time")
+                        : L("Zapamatovat tenhle kus", "Remember this garment"),
+                  systemImage: saved ? "checkmark.circle.fill" : "hanger")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .disabled(saved || analyzed == nil)
+        .onChange(of: type) { saved = false }
+        .onChange(of: material) { saved = false }
     }
 
     /// Nejdřív obvyklé materiály pro daný druh, pak ostatní.

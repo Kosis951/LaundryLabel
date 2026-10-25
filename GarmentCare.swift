@@ -110,6 +110,11 @@ enum GarmentCare {
         default:
             break
         }
+        return tips + materialTips(for: material)
+    }
+
+    static func materialTips(for material: Material) -> [String] {
+        var tips: [String] = []
         switch material {
         case .wool, .cashmere:
             tips.append(L("Použijte prací prostředek na vlnu a nenechávejte dlouho namočené.",

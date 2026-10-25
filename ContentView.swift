@@ -12,37 +12,42 @@ struct ContentView: View {
     @State private var showCamera = false
     @State private var showLibrary = false
     @State private var photoItem: PhotosPickerItem?
+    @State private var showAbout = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 16) {
-                    Text(L("Zjisti, jak se o oblečení starat.", "Find out how to care for your clothes."))
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(spacing: 18) {
+                    header
 
-                    ScanCard(
-                        icon: "tag.fill",
-                        title: L("Vyfotit štítek", "Scan a care label"),
-                        text: L("Aplikace přečte symboly na štítku a vysvětlí, co se smí a co ne.",
-                                "The app reads the symbols on the label and explains what is allowed."),
-                        onCamera: { start(.label, camera: true) },
-                        onLibrary: { start(.label, camera: false) }
-                    )
+                    VStack(spacing: 18) {
+                        ScanCard(
+                            icon: "tag.fill",
+                            title: L("Vyfotit štítek", "Scan a care label"),
+                            text: L("Aplikace přečte symboly na štítku a vysvětlí, co se smí a co ne.",
+                                    "The app reads the symbols on the label and explains what is allowed."),
+                            onCamera: { start(.label, camera: true) },
+                            onLibrary: { start(.label, camera: false) }
+                        )
 
-                    ScanCard(
-                        icon: "tshirt.fill",
-                        title: L("Vyfotit oděv", "Scan a garment"),
-                        text: L("Nemáš štítek? Aplikace odhadne druh oděvu, ty vybereš materiál a dostaneš doporučení.",
-                                "No label? The app guesses the garment type, you pick the material and get advice."),
-                        onCamera: { start(.garment, camera: true) },
-                        onLibrary: { start(.garment, camera: false) }
-                    )
+                        ScanCard(
+                            icon: "tshirt.fill",
+                            title: L("Vyfotit oděv", "Scan a garment"),
+                            text: L("Nemáš štítek? Aplikace odhadne druh oděvu, ty vybereš materiál a dostaneš doporučení.",
+                                    "No label? The app guesses the garment type, you pick the material and get advice."),
+                            onCamera: { start(.garment, camera: true) },
+                            onLibrary: { start(.garment, camera: false) }
+                        )
+
+                        legend
+                    }
+                    .padding(.horizontal)
+                    .padding(.bottom)
                 }
-                .padding()
             }
-            .navigationTitle("LaundryLabel")
+            .background(Color(.systemGroupedBackground))
+            .ignoresSafeArea(edges: .top)
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showResult) {
                 if let image {
                     switch kind {
@@ -52,12 +57,13 @@ struct ContentView: View {
                 }
             }
             .fullScreenCover(isPresented: $showCamera) {
-                CameraPicker { picked in
+                CameraPicker(kind: kind) { picked in
                     image = picked
                     showResult = true
                 }
                 .ignoresSafeArea()
             }
+            .sheet(isPresented: $showAbout) { AboutView() }
             .photosPicker(isPresented: $showLibrary, selection: $photoItem, matching: .images)
             .onChange(of: photoItem) { _, item in
                 guard let item else { return }
@@ -70,6 +76,55 @@ struct ContentView: View {
                 }
             }
         }
+    }
+
+    private var header: some View {
+        VStack(spacing: 10) {
+            Image("Logo")
+                .resizable()
+                .frame(width: 96, height: 96)
+                .clipShape(RoundedRectangle(cornerRadius: 22))
+                .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(.white.opacity(0.6), lineWidth: 2))
+                .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
+            Text("LaundryLabel")
+                .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+            Text(L("Zjisti, jak se o oblečení starat.", "Find out how to care for your clothes."))
+                .font(.system(.subheadline, design: .rounded, weight: .medium))
+                .opacity(0.9)
+        }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 76)
+        .padding(.bottom, 58)
+        .background(LinearGradient.brand, in: WaveEdge())
+        .overlay(alignment: .topTrailing) {
+            Button {
+                showAbout = true
+            } label: {
+                Image(systemName: "info.circle")
+                    .font(.title2)
+                    .foregroundStyle(.white)
+                    .padding(12)
+            }
+            .accessibilityLabel(L("O aplikaci", "About"))
+            .padding(.top, 52)
+            .padding(.trailing, 8)
+        }
+    }
+
+    /// Vysvětlivka barev, které se používají u pokynů.
+    private var legend: some View {
+        HStack(spacing: 14) {
+            ForEach([(CareStatus.allowed, L("lze", "OK")),
+                     (.caution, L("opatrně", "careful")),
+                     (.forbidden, L("nesmí se", "don't"))], id: \.1) { status, text in
+                Label(text, systemImage: status.icon)
+                    .labelStyle(.titleAndIcon)
+                    .foregroundStyle(status.color)
+            }
+        }
+        .font(.system(.footnote, design: .rounded, weight: .semibold))
+        .padding(.top, 4)
     }
 
     private func start(_ kind: ScanKind, camera: Bool) {
@@ -90,9 +145,16 @@ private struct ScanCard: View {
     let onLibrary: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label(title, systemImage: icon)
-                .font(.title2.bold())
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 14) {
+                Image(systemName: icon)
+                    .font(.title2)
+                    .foregroundStyle(.white)
+                    .frame(width: 52, height: 52)
+                    .background(LinearGradient.brand, in: Circle())
+                Text(title)
+                    .font(.system(.title2, design: .rounded, weight: .bold))
+            }
             Text(text)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -111,11 +173,10 @@ private struct ScanCard: View {
                 }
                 .buttonStyle(.bordered)
             }
+            .buttonBorderShape(.capsule)
             .controlSize(.large)
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 16))
+        .stitchedCard()
     }
 }
 

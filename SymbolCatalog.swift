@@ -13,6 +13,13 @@ struct SymbolInfo {
 enum SymbolCatalog {
     static func info(for label: String) -> SymbolInfo? { table[label] }
 
+    /// Všechny symboly dané kategorie, pro ruční opravu.
+    static func labels(in category: CareCategory) -> [String] {
+        table.filter { $0.value.category == category }.keys.sorted {
+            (table[$0]?.headline.text ?? "") < (table[$1]?.headline.text ?? "")
+        }
+    }
+
     private static func wash(_ temperature: Int, bars: Int) -> SymbolInfo {
         let program: Loc = switch bars {
         case 0: Loc(cs: "běžný program", en: "normal cycle")
