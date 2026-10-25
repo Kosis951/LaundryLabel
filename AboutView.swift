@@ -32,6 +32,17 @@ struct AboutView: View {
                 }
 
                 Section {
+                    Link(destination: Self.webPage(L("soukromi", "privacy"))) {
+                        Label(L("Zásady ochrany soukromí", "Privacy Policy"), systemImage: "hand.raised")
+                    }
+                    Link(destination: Self.webPage(L("podpora", "support"))) {
+                        Label(L("Podpora a kontakt", "Support & Contact"), systemImage: "envelope")
+                    }
+                } header: {
+                    Text(L("Soukromí a podpora", "Privacy & Support"))
+                }
+
+                Section {
                     credit("Laundry labels – CareScan", "Public Domain, Roboflow Universe")
                     credit("laundry – Alexander Pitkin", "CC BY 4.0, Roboflow Universe")
                     credit(L("Symboly údržby GINETEX", "GINETEX care symbols"), "Public Domain, Wikimedia Commons")
@@ -52,6 +63,11 @@ struct AboutView: View {
                 Button(L("Zapomenout", "Forget"), role: .destructive) { store.reset() }
             }
         }
+    }
+
+    /// Stránka podpory a soukromí (zdroj je v docs/, hostuje se na GitHub Pages).
+    private static func webPage(_ anchor: String) -> URL {
+        URL(string: "https://kosis951.github.io/laundrylabel-web/#\(anchor)")!
     }
 
     private func credit(_ title: String, _ detail: String) -> some View {
