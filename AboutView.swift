@@ -65,9 +65,9 @@ struct AboutView: View {
         }
     }
 
-    /// Stránka podpory a soukromí (zdroj je v docs/, hostuje se na GitHub Pages).
+    /// Stránka podpory a soukromí (zdroj je v docs/).
     private static func webPage(_ anchor: String) -> URL {
-        URL(string: "https://kosis951.github.io/laundrylabel-web/#\(anchor)")!
+        URL(string: "https://laundrylabel-privacy.oazanet-5150.chatgpt.site/#\(anchor)")!
     }
 
     private func credit(_ title: String, _ detail: String) -> some View {
