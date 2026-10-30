@@ -32,8 +32,8 @@ enum DetectorError: LocalizedError {
 enum SymbolDetector {
     /// Detektor pouštíme s nízkým prahem, aby nic nepřehlédl; plané rámečky pak vyřadí klasifikátor.
     static let detectorThreshold = 0.08
-    static let classifierThreshold: Float = 0.5
-    private static let cropPadding: CGFloat = 0.15
+    static let classifierThreshold: Float = 0.4
+    private static let cropPadding: CGFloat = 0.30
 
     private static func loadModel(_ name: String) -> VNCoreMLModel? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "mlmodelc"),
