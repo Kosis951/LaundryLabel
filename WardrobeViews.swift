@@ -7,6 +7,7 @@ struct WardrobeView: View {
     @State private var selection: Set<UUID> = []
     @State private var showPlan = false
     @State private var confirmDelete = false
+    @State private var opened: UUID?
 
     init(startSelecting: Bool = false) {
         _selecting = State(initialValue: startSelecting)
@@ -42,7 +43,7 @@ struct WardrobeView: View {
                                 }
                                 .buttonStyle(.plain)
                             } else {
-                                NavigationLink(value: item.id) {
+                                Button { opened = item.id } label: {
                                     WardrobeTile(item: item, selected: false)
                                 }
                                 .buttonStyle(.plain)
@@ -57,7 +58,7 @@ struct WardrobeView: View {
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle(L("Můj šatník", "My wardrobe"))
-        .navigationDestination(for: UUID.self) { id in
+        .navigationDestination(item: $opened) { id in
             WardrobeItemView(id: id)
         }
         .navigationDestination(isPresented: $showPlan) {
