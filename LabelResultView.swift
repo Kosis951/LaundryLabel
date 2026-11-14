@@ -10,6 +10,8 @@ struct LabelResultView: View {
     @State private var pendingManual: Detection?
     @State private var errorMessage: String?
     @State private var correcting: Detection?
+    @State private var saving: WardrobeItem?
+    @State private var savedToWardrobe = false
 
     var body: some View {
         ScrollView {
@@ -59,6 +61,7 @@ struct LabelResultView: View {
                         CareSectionList(sections: analysis.sections,
                                         emptyText: L("Na štítku jsem to nenašel", "Not found on the label"))
                         TipsView(tips: analysis.tips)
+                        saveButton(analysis)
                         Text(L("Symboly rozpoznává model přímo v telefonu a může se splést. Ťukni na symbol nahoře a oprav ho, aplikace si to zapamatuje.",
                                "Symbols are recognised by an on-device model and may be wrong. Tap a symbol above to correct it; the app will remember."))
                             .font(.footnote)
@@ -71,9 +74,13 @@ struct LabelResultView: View {
                 }
             }
             .padding()
+            .readableWidth()
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle(L("Štítek", "Care label"))
+        .sheet(item: $saving) { draft in
+            SaveToWardrobeSheet(draft: draft, photo: image) { savedToWardrobe = true }
+        }
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $correcting) { detection in
             CorrectionSheet(detection: detection) { label in
@@ -97,6 +104,28 @@ struct LabelResultView: View {
                 errorMessage = error.localizedDescription
             }
         }
+    }
+
+    /// Uloží přečtené pokyny do šatníku, aby se kus dal později přidat do pračky s ostatními.
+    private func saveButton(_ analysis: LabelAnalysis) -> some View {
+        Button {
+            var symbols = analysis.detections.map(\.label)
+            for label in labelText.careLabels where !symbols.contains(label) {
+                symbols.append(label)
+            }
+            let material = labelText.mainMaterial
+            saving = WardrobeItem(
+                name: material.map { L("Kus se štítkem (\($0.name.lowercased()))", "Labelled piece (\($0.name.lowercased()))") } ?? L("Kus se štítkem", "Labelled piece"),
+                color: .colored, type: nil, material: material, symbols: symbols)
+        } label: {
+            Label(savedToWardrobe ? L("Uloženo v šatníku", "Saved to wardrobe") : L("Uložit do šatníku", "Save to wardrobe"),
+                  systemImage: savedToWardrobe ? "checkmark.circle.fill" : "hanger")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
+        .disabled(savedToWardrobe || analysis.detections.isEmpty && labelText.careLabels.isEmpty)
     }
 
     /// Nalezené symboly jako náhledy, na které jde ťuknout a opravit je.

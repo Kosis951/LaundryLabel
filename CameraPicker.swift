@@ -15,7 +15,10 @@ struct CameraPicker: UIViewControllerRepresentable {
         let picker = UIImagePickerController()
         picker.sourceType = .camera
         picker.delegate = context.coordinator
-        picker.cameraOverlayView = Self.guideOverlay(for: kind)
+        // Vodicí rámeček je spočítaný pro náhled na iPhonu; na iPadu má fotoaparát jiné rozložení.
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            picker.cameraOverlayView = Self.guideOverlay(for: kind)
+        }
         return picker
     }
 

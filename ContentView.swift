@@ -13,6 +13,9 @@ struct ContentView: View {
     @State private var showLibrary = false
     @State private var photoItem: PhotosPickerItem?
     @State private var showAbout = false
+    @State private var showWardrobe = false
+    @State private var showWashTogether = false
+    @ObservedObject private var wardrobe = WardrobeStore.shared
 
     var body: some View {
         NavigationStack {
@@ -21,6 +24,7 @@ struct ContentView: View {
                     header
 
                     VStack(spacing: 18) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 18, alignment: .top)], spacing: 18) {
                         ScanCard(
                             icon: "tag.fill",
                             title: L("Vyfotit štítek", "Scan a care label"),
@@ -38,11 +42,18 @@ struct ContentView: View {
                             onCamera: { start(.garment, camera: true) },
                             onLibrary: { start(.garment, camera: false) }
                         )
+                        }
 
+                        WardrobeCard(
+                            count: wardrobe.items.count,
+                            onOpen: { showWardrobe = true },
+                            onWashTogether: { showWashTogether = true }
+                        )
                         legend
                     }
                     .padding(.horizontal)
                     .padding(.bottom)
+                    .readableWidth(1060)
                 }
             }
             .background(Color(.systemGroupedBackground))
@@ -63,6 +74,8 @@ struct ContentView: View {
                 }
                 .ignoresSafeArea()
             }
+            .navigationDestination(isPresented: $showWardrobe) { WardrobeView() }
+            .navigationDestination(isPresented: $showWashTogether) { WardrobeView(startSelecting: true) }
             .sheet(isPresented: $showAbout) { AboutView() }
             .photosPicker(isPresented: $showLibrary, selection: $photoItem, matching: .images)
             .onChange(of: photoItem) { _, item in
@@ -134,6 +147,54 @@ struct ContentView: View {
         } else {
             showLibrary = true
         }
+    }
+}
+
+/// Karta šatníku na úvodní obrazovce.
+private struct WardrobeCard: View {
+    let count: Int
+    let onOpen: () -> Void
+    let onWashTogether: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 14) {
+                Image(systemName: "hanger")
+                    .font(.title2)
+                    .foregroundStyle(.white)
+                    .frame(width: 52, height: 52)
+                    .background(LinearGradient.brand, in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("Můj šatník", "My wardrobe"))
+                        .font(.system(.title2, design: .rounded, weight: .bold))
+                    Text(count == 0 ? L("Zatím prázdný", "Empty so far") : L("Uložené kusy: \(count)", "Saved items: \(count)"))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Text(L("Ukládej si svoje kusy a nech si spočítat, co můžeš prát spolu: barvy, teplotu i sušičku.",
+                   "Save your pieces and let the app work out what can go in one load: colours, temperature and dryer."))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+                Button(action: onWashTogether) {
+                    Label(L("Co prát spolu", "Wash together"), systemImage: "washer.fill")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(count == 0)
+                Button(action: onOpen) {
+                    Label(L("Šatník", "Wardrobe"), systemImage: "square.grid.2x2")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+            }
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+        }
+        .stitchedCard()
     }
 }
 

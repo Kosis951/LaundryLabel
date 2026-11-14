@@ -3,6 +3,7 @@ import SwiftUI
 /// O aplikaci: co se aplikace naučila od uživatele a z jakých dat vznikly modely.
 struct AboutView: View {
     @ObservedObject private var store = LearnedStore.shared
+    @ObservedObject private var wardrobe = WardrobeStore.shared
     @Environment(\.dismiss) private var dismiss
     @State private var confirmReset = false
 
@@ -11,11 +12,12 @@ struct AboutView: View {
             List {
                 Section {
                     LabeledContent(L("Opravené symboly", "Corrected symbols"), value: "\(store.count(of: .symbol))")
-                    LabeledContent(L("Kusy v šatníku", "Garments remembered"), value: "\(store.count(of: .garment))")
+                    LabeledContent(L("Kusy v šatníku", "Items in wardrobe"), value: "\(wardrobe.items.count)")
+                    LabeledContent(L("Oděvy, které poznám z fotky", "Garments I recognise from a photo"), value: "\(store.count(of: .garment))")
                     Button(L("Zapomenout všechno naučené", "Forget everything learned"), role: .destructive) {
                         confirmReset = true
                     }
-                    .disabled(store.examples.isEmpty)
+                    .disabled(store.examples.isEmpty && wardrobe.items.isEmpty)
                 } header: {
                     Text(L("Co jsem se od tebe naučil", "What I learned from you"))
                 } footer: {
@@ -60,14 +62,17 @@ struct AboutView: View {
             }
             .confirmationDialog(L("Opravdu všechno zapomenout?", "Really forget everything?"),
                                 isPresented: $confirmReset, titleVisibility: .visible) {
-                Button(L("Zapomenout", "Forget"), role: .destructive) { store.reset() }
+                Button(L("Zapomenout", "Forget"), role: .destructive) {
+                    store.reset()
+                    wardrobe.removeAll()
+                }
             }
         }
     }
 
     /// Stránka podpory a soukromí (zdroj je v docs/).
     private static func webPage(_ anchor: String) -> URL {
-        URL(string: "https://laundrylabel-privacy.oazanet-5150.chatgpt.site/#\(anchor)")!
+        URL(string: "https://kosis951.github.io/laundrylabel-web/#\(anchor)")!
     }
 
     private func credit(_ title: String, _ detail: String) -> some View {

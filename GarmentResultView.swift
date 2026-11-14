@@ -10,6 +10,7 @@ struct GarmentResultView: View {
     @State private var fromWardrobe = false
     @State private var saved = false
     @State private var analyzed: CGImage?
+    @State private var saving: WardrobeItem?
 
     var body: some View {
         ScrollView {
@@ -37,6 +38,7 @@ struct GarmentResultView: View {
                 }
             }
             .padding()
+            .readableWidth()
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle(L("Oděv", "Garment"))
@@ -89,23 +91,29 @@ struct GarmentResultView: View {
         }
     }
 
-    /// Uloží tenhle kus do místní paměti, aby ho aplikace příště poznala i s materiálem.
+    /// Uloží kus do šatníku a zároveň do místní paměti, aby ho aplikace příště poznala i s materiálem.
     private var wardrobeButton: some View {
         Button {
-            guard let analyzed else { return }
-            LearnedStore.shared.add(kind: .garment, label: "\(type.rawValue)|\(material.rawValue)", image: analyzed)
-            saved = true
+            saving = WardrobeItem(name: type.name, color: .colored, type: type, material: material)
         } label: {
-            Label(saved ? L("Uloženo, příště ho poznám", "Saved, I'll recognise it next time")
-                        : L("Zapamatovat tenhle kus", "Remember this garment"),
+            Label(saved ? L("Uloženo v šatníku, příště ho poznám", "Saved to wardrobe, I'll recognise it next time")
+                        : L("Uložit do šatníku", "Save to wardrobe"),
                   systemImage: saved ? "checkmark.circle.fill" : "hanger")
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.borderedProminent)
         .buttonBorderShape(.capsule)
-        .disabled(saved || analyzed == nil)
+        .disabled(saved)
         .onChange(of: type) { saved = false }
         .onChange(of: material) { saved = false }
+        .sheet(item: $saving) { draft in
+            SaveToWardrobeSheet(draft: draft, photo: image) {
+                if let analyzed {
+                    LearnedStore.shared.add(kind: .garment, label: "\(type.rawValue)|\(material.rawValue)", image: analyzed)
+                }
+                saved = true
+            }
+        }
     }
 
     /// Nejdřív obvyklé materiály pro daný druh, pak ostatní.
