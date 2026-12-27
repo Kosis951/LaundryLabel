@@ -127,7 +127,7 @@ We understand that other apps read care labels. In version 2.0, reading a label 
 
 Our App Store description still focused on label reading and did not explain this. We have rewritten it to match the app.
 
-We can provide the source code history, the model training projects and a screen recording on request. If the Board still finds the app too similar, please tell us whether the concern is the binary, the metadata or the concept, so that we can address it.
+We can provide the source code, the model training projects and a screen recording on request. If the Board still finds the app too similar, please tell us whether the concern is the binary, the metadata or the concept, so that we can address it.
 
 Thank you,
 Jan Košek
