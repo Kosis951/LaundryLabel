@@ -1,6 +1,6 @@
 # LaundryLabel 2.0: návrh metadat pro App Store Connect
 
-Texty pro obchod jsou od 27. 12. 2026 uložené v App Store Connect, ale nejsou odeslané k recenzi. Odvolání odeslané není. Texty popisují funkce podle tvých poznámek pro recenzenta a screenshotů verze 2.0 (7). Kód téhle verze v repozitáři není, takže je před odesláním zkontroluj proti aplikaci.
+Texty pro obchod jsou od 27. 12. 2026 uložené v App Store Connect, ale nejsou odeslané k recenzi. Odvolání je odeslané 27. 12. 2026, čeká se na App Review Board. Texty popisují funkce podle tvých poznámek pro recenzenta a screenshotů verze 2.0 (7). Kód téhle verze v repozitáři není, takže je před odesláním zkontroluj proti aplikaci.
 
 ## English (U.K.)
 
@@ -108,7 +108,7 @@ Poznámka: Doporučení podle materiálu jsou obecná a údaje o energii jsou od
 
 ## Odvolání k App Review Board (anglicky)
 
-Pošli ho jen tehdy, když všechna tvrzení platí, hlavně že kód ani modely nepocházejí ze šablony a že stejnou aplikaci neposlal nikdo další.
+Odeslané 27. 12. 2026 v tomto znění přes formulář Apple Developer. Na jedno zamítnutí je jen jedno odvolání, znovu ho neposílej.
 
 ```text
 Hello,
